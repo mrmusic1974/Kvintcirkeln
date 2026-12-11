@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kvintcirkeln – låtskrivarens ackordguide</title>
+<style>
+:root{
+  --bg:#f6f7fb; --card:#ffffff; --ink:#1e2433; --muted:#667085;
+  --accent:#6c5ce7; --accent2:#00b8a9; --warm:#ff8a5c; --pink:#ef6ea0;
+  --line:#e6e8f0; --shadow:0 10px 30px rgba(30,36,51,.08);
+  --radius:18px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:linear-gradient(160deg,#eef0ff 0%,#f6f7fb 45%,#e8fbf7 100%);color:var(--ink);min-height:100vh}
+header{padding:28px 20px 8px;text-align:center}
+header h1{margin:0;font-size:clamp(28px,5vw,44px);letter-spacing:-.02em}
+header h1 .grad{background:linear-gradient(90deg,var(--accent),var(--pink),var(--warm));-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{color:var(--muted);margin:8px auto 0;max-width:640px;line-height:1.5}
+main{max-width:1180px;margin:0 auto;padding:18px 16px 60px;display:grid;grid-template-columns:minmax(320px,520px) 1fr;gap:20px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+.card h2{margin:0 0 6px;font-size:20px}
+.card .sub{color:var(--muted);font-size:14px;margin:0 0 14px;line-height:1.5}
+#circleWrap{display:flex;justify-content:center}
+svg{max-width:100%;height:auto}
+.seg{cursor:pointer;transition:filter .15s,opacity .15s}
+.seg:hover{filter:brightness(1.07)}
+.seg text{pointer-events:none;font-weight:700;fill:#fff}
+.seg.dim{opacity:.28}
+.seg.selected path{stroke:#1e2433;stroke-width:3}
+.toggleRow{display:flex;gap:8px;justify-content:center;margin:14px 0 4px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:9px 16px;font-weight:600;transition:all .15s}
+button:hover{border-color:var(--accent);color:var(--accent)}
+button.active{background:var(--accent);border-color:var(--accent);color:#fff}
+button.primary{background:linear-gradient(90deg,var(--accent),var(--pink));border:none;color:#fff}
+button.primary:hover{filter:brightness(1.08);color:#fff}
+#keyInfo{text-align:center;margin-top:10px;color:var(--muted);font-size:14px;line-height:1.6}
+#keyInfo b{color:var(--ink)}
+.chordGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:12px}
+.chord{border:2px solid var(--line);border-radius:14px;padding:14px 10px;text-align:center;cursor:pointer;background:#fbfbfe;transition:all .15s;position:relative}
+.chord:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.chord.playing{border-color:var(--warm);background:#fff4ec}
+.chord .fn{font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--accent)}
+.chord .name{font-size:26px;font-weight:800;margin:2px 0}
+.chord .role{font-size:12px;color:var(--muted);line-height:1.35}
+.chord .add{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;padding:0;font-size:16px;line-height:1;background:#eef0ff;border:none;color:var(--accent)}
+.chord .add:hover{background:var(--accent);color:#fff}
+.prog{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;background:#fbfbfe;flex-wrap:wrap}
+.prog .info{flex:1;min-width:180px}
+.prog .title{font-weight:800}
+.prog .desc{color:var(--muted);font-size:13px;margin-top:2px;line-height:1.45}
+.prog .seq{font-weight:700;color:var(--accent);white-space:nowrap}
+.scaleTones{display:flex;gap:8px;flex-wrap:wrap}
+.tone{width:52px;height:52px;border-radius:50%;border:2px solid var(--line);background:#fbfbfe;font-weight:800;font-size:16px;padding:0}
+.tone:hover{border-color:var(--accent2);color:var(--accent2)}
+.tone.root{background:var(--accent2);border-color:var(--accent2);color:#fff}
+#builderSeq{display:flex;gap:8px;flex-wrap:wrap;min-height:48px;align-items:center;border:2px dashed var(--line);border-radius:14px;padding:10px;background:#fbfbfe}
+#builderSeq .empty{color:var(--muted);font-size:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#eef0ff;color:var(--accent);font-weight:800;border-radius:999px;padding:8px 8px 8px 14px}
+.chip.playing{background:var(--warm);color:#fff}
+.chip button{width:22px;height:22px;border-radius:50%;padding:0;border:none;background:rgba(255,255,255,.7);font-size:13px;line-height:1}
+.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.controls label{font-size:14px;color:var(--muted);font-weight:600}
+input[type=range]{accent-color:var(--accent)}
+.guide ol{margin:0;padding-left:20px;line-height:1.65;color:#333a4d}
+.guide li{margin-bottom:8px}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:0 20px 34px;line-height:1.6}
+.legend{display:flex;gap:16px;justify-content:center;font-size:13px;color:var(--muted);margin-top:8px;flex-wrap:wrap}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Kvint<span class="grad">cirkeln</span></h1>
+  <p>Låtskrivarens ackordguide. Välj en tonart i cirkeln, lyssna på ackorden som hör hemma där, testa kända ackordföljder – och bygg din egen.</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>1. Välj tonart</h2>
+    <p class="sub">Yttre ringen är dur, inre ringen är parallellmoll. Grannarna i cirkeln är nära släkt – därför låter de bra tillsammans.</p>
+    <div id="circleWrap"></div>
+    <div class="toggleRow">
+      <button id="focusMajor" class="active">Dur-fokus</button>
+      <button id="focusMinor">Moll-fokus</button>
+    </div>
+    <div id="keyInfo"></div>
+    <div class="legend">
+      <span><span class="dot" style="background:#6c5ce7"></span>Dur</span>
+      <span><span class="dot" style="background:#00b8a9"></span>Moll</span>
+      <span><span class="dot" style="background:#ffb020"></span>Grannar i cirkeln</span>
+    </div>
+  </section>
+
+  <div>
+    <section class="card">
+      <h2>2. Ackorden i tonarten</h2>
+      <p class="sub">De sex ackorden som byggs av skalans toner. Klicka för att höra ackordet (arpeggio + ackord med bas). Tryck på <b>+</b> för att lägga det i din egen ackordföljd.</p>
+      <div class="chordGrid" id="chordGrid"></div>
+    </section>
+
+    <section class="card" style="margin-top:20px">
+      <h2>3. Kända ackordföljder</h2>
+      <p class="sub">Samma följd fungerar i alla tonarter – siffrorna visar ackordets plats i skalan. Spela upp i din valda tonart.</p>
+      <div id="progList"></div>
+    </section>
+
+    <section class="card" style="margin-top:20px">
+      <h2>4. Bygg din egen ackordföljd</h2>
+      <p class="sub">Lägg till ackord med <b>+</b> ovan, spela upp i loop och sjung eller spela melodi över. Testa att byta tonart – följden följer med.</p>
+      <div id="builderSeq"><span class="empty">Inga ackord än – tryck på + på ackorden ovan.</span></div>
+      <div class="controls">
+        <button class="primary" id="playBuilder">▶ Spela i loop</button>
+        <button id="stopBuilder">■ Stopp</button>
+        <button id="clearBuilder">Rensa</button>
+        <label for="tempo">Tempo <span id="tempoVal">84</span> BPM</label>
+        <input type="range" id="tempo" min="50" max="140" value="84">
+      </div>
+    </section>
+
+    <section class="card" style="margin-top:20px">
+      <h2>5. Skaltoner för melodin</h2>
+      <p class="sub">Tonerna i skalan – de låter hemma över ackorden ovan. Klicka och lyssna. Grundtonen är markerad.</p>
+      <div class="scaleTones" id="scaleTones"></div>
+    </section>
+
+    <section class="card guide" style="margin-top:20px">
+      <h2>Så skriver du en låt med cirkeln</h2>
+      <ol>
+        <li><b>Välj tonart</b> som passar din röst eller ditt instrument. C-dur och G-dur är snälla mot gitarr, F-dur och Bb-dur mot blås.</li>
+        <li><b>Börja hemma.</b> Tonikan (I) är låtens hem. De flesta låtar börjar och slutar där.</li>
+        <li><b>Skapa rörelse.</b> Subdominanten (IV) lyfter, dominanten (V) skapar spänning som vill hem till I igen.</li>
+        <li><b>Variera känslan.</b> Mollackorden (ii, iii, vi) ger mjukare, sorgligare färg utan att lämna tonarten.</li>
+        <li><b>Testa en känd följd</b> ovan, byt sedan ut ett ackord mot ett grannackord i cirkeln och hör vad som händer.</li>
+        <li><b>Modulera</b> för extra lyft i sista refrängen: flytta ett steg medsols i cirkeln (en kvint upp).</li>
+      </ol>
+    </section>
+  </div>
+</main>
+
+<footer>Kvintcirkeln – ett verktyg för musikundervisning och eget låtskrivande.<br>Ljudet skapas direkt i webbläsaren med Web Audio API.</footer>
+
+<script>
+"use strict";
+/* ---------- Musikteori-data ---------- */
+// Cirkeln medsols från C. root = MIDI-grundton (C4=60) för durackordet.
+const CIRCLE = [
+  {major:"C",  minor:"Am",  root:60, sig:"inga förtecken"},
+  {major:"G",  minor:"Em",  root:67, sig:"1 # (F#)"},
+  {major:"D",  minor:"Bm",  root:62, sig:"2 # (F#, C#)"},
+  {major:"A",  minor:"F#m", root:69, sig:"3 # (F#, C#, G#)"},
+  {major:"E",  minor:"C#m", root:64, sig:"4 # (F#, C#, G#, D#)"},
+  {major:"B",  minor:"G#m", root:71, sig:"5 # (F#, C#, G#, D#, A#)"},
+  {major:"F#", minor:"D#m", root:66, sig:"6 # / 6 b"},
+  {major:"Db", minor:"Bbm", root:61, sig:"5 b (Bb, Eb, Ab, Db, Gb)"},
+  {major:"Ab", minor:"Fm",  root:68, sig:"4 b (Bb, Eb, Ab, Db)"},
+  {major:"Eb", minor:"Cm",  root:63, sig:"3 b (Bb, Eb, Ab)"},
+  {major:"Bb", minor:"Gm",  root:70, sig:"2 b (Bb, Eb)"},
+  {major:"F",  minor:"Dm",  root:65, sig:"1 b (Bb)"}
+];
+const NOTE_NAMES_SHARP = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+const NOTE_NAMES_FLAT  = ["C","Db","D","Eb","E","F","Gb","G","Ab","A","Bb","B"];
+const FLAT_KEYS = new Set(["F","Bb","Eb","Ab","Db"]);
+function noteName(midi, keyMajor){
+  const names = FLAT_KEYS.has(keyMajor) ? NOTE_NAMES_FLAT : NOTE_NAMES_SHARP;
+  return names[((midi % 12) + 12) % 12];
+}
+// Ackord i durtonart: grad, funktion, roll, intervall från tonikans grundton
+const DEGREES = [
+  {fn:"I",   role:"Tonika – hemma",        offset:0,  minor:false},
+  {fn:"ii",  role:"Supertonika – mjuk rörelse", offset:2, minor:true},
+  {fn:"iii", role:"Mediant – drömsk",      offset:4,  minor:true},
+  {fn:"IV",  role:"Subdominant – lyfter",  offset:5,  minor:false},
+  {fn:"V",   role:"Dominant – spänning hem", offset:7, minor:false},
+  {fn:"vi",  role:"Parallellmoll – känsla", offset:9, minor:true}
+];
+const PROGRESSIONS = [
+  {title:"Pop-hiten", seq:[0,4,5,3], label:"I–V–vi–IV",
+   desc:"Världens vanligaste popföljd. Tänk otaliga radiohits – trygg, lyftande, alltid hemma."},
+  {title:"Jazz / visa", seq:[1,4,0], label:"ii–V–I",
+   desc:"Jazzens grundrörelse. ii förbereder, V spänner, I löser upp. Fungerar i visor också."},
+  {title:"Känslosam moll", seq:[5,3,0,4], label:"vi–IV–I–V",
+   desc:"Börjar i moll och ger vemodig, filmisk känsla. Vanlig i ballader."},
+  {title:"50-talsballaden", seq:[0,5,3,4], label:"I–vi–IV–V",
+   desc:"Doo-wop-följden bakom klassiska ballader från 50- och 60-talet."},
+  {title:"Fyra ackord, oändligt", seq:[0,3,5,4], label:"I–IV–vi–V",
+   desc:"En annan popklassiker – samma fyra ackord, annan ordning, annan energi."}
+];
+
+let state = { index:0, focus:"major", builder:[], playing:false, loopTimer:null };
+
+function keyData(){ return CIRCLE[state.index]; }
+function chordForDegree(degIdx){
+  const k = keyData(), d = DEGREES[degIdx];
+  const rootMidi = k.root + d.offset;
+  const name = noteName(rootMidi, k.major) + (d.minor ? "m" : "");
+  return { degIdx, fn:d.fn, role:d.role, name, rootMidi, minor:d.minor };
+}
+function scaleNotes(){
+  const k = keyData();
+  const steps = state.focus === "major" ? [0,2,4,5,7,9,11] : [0,2,3,5,7,8,10];
+  const base = state.focus === "major" ? k.root : k.root - 3; // parallellmollens grundton
+  return steps.map((s,i)=>({ midi: base + s, name: noteName(base + s, k.major), root: i===0 }));
+}
+
+/* ---------- Ljud: varm pianoliknande syntes ---------- */
+let actx = null, master = null;
+function audio(){
+  if(actx) { if(actx.state === "suspended") actx.resume(); return actx; }
+  actx = new (window.AudioContext || window.webkitAudioContext)();
+  master = actx.createGain(); master.gain.value = 0.9;
+  // Enkelt rumsreverb med genererad impulsrespons
+  const verb = actx.createConvolver();
+  const len = actx.sampleRate * 1.8;
+  const ir = actx.createBuffer(2, len, actx.sampleRate);
+  for(let ch=0; ch<2; ch++){
+    const d = ir.getChannelData(ch);
+    for(let i=0;i<len;i++) d[i] = (Math.random()*2-1) * Math.pow(1 - i/len, 2.6);
+  }
+  verb.buffer = ir;
+  const wet = actx.createGain(); wet.gain.value = 0.22;
+  const comp = actx.createDynamicsCompressor();
+  master.connect(comp); master.connect(verb); verb.connect(wet); wet.connect(comp);
+  comp.connect(actx.destination);
+  return actx;
+}
+const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+
+function playTone(midi, when, dur, vel){
+  const ctx = audio(), t = when;
+  const f = mtof(midi);
+  const gain = ctx.createGain();
+  const filter = ctx.createBiquadFilter();
+  filter.type = "lowpass";
+  filter.frequency.setValueAtTime(Math.min(5200, f * 9), t);
+  filter.frequency.exponentialRampToValueAtTime(Math.max(700, f * 2.2), t + dur);
+  // Övertonsserie med avtagande styrka – pianokaraktär
+  const partials = [1, 0.55, 0.32, 0.18, 0.10, 0.05];
+  partials.forEach((amp, i)=>{
+    const o = ctx.createOscillator();
+    o.type = "sine";
+    o.frequency.value = f * (i + 1) * (1 + (i*i) * 0.00035); // lätt inharmonicitet
+    const og = ctx.createGain(); og.gain.value = amp;
+    o.connect(og); og.connect(filter);
+    o.start(t); o.stop(t + dur + 0.1);
+  });
+  // Mjuk attack, naturlig exponentiell decay
+  gain.gain.setValueAtTime(0, t);
+  gain.gain.linearRampToValueAtTime(vel, t + 0.012);
+  gain.gain.exponentialRampToValueAtTime(vel * 0.35, t + 0.35);
+  gain.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+  filter.connect(gain); gain.connect(master);
+}
+
+function chordVoicing(chord){
+  const r = chord.rootMidi;
+  const third = chord.minor ? 3 : 4;
+  // Bas en oktav under + treklang i bekvämt register, lätt spridd
+  return { bass: r - 12, notes: [r, r + third, r + 7, r + 12] };
+}
+function playChord(chord, when, dur){
+  const ctx = audio();
+  const t = when !== undefined ? when : ctx.currentTime + 0.03;
+  const d = dur || 2.4;
+  const v = chordVoicing(chord);
+  playTone(v.bass, t, d, 0.34);
+  v.notes.forEach((n,i)=> playTone(n, t + i * 0.035, d, 0.20 - i * 0.02));
+}
+function playChordArpeggio(chord){
+  const ctx = audio(), t = ctx.currentTime + 0.03;
+  const v = chordVoicing(chord);
+  playTone(v.bass, t, 2.6, 0.32);
+  v.notes.forEach((n,i)=> playTone(n, t + i * 0.16, 2.2, 0.22));
+  // Blockackord efter arpeggiot
+  v.notes.forEach(n=> playTone(n, t + 0.85, 2.4, 0.16));
+  playTone(v.bass, t + 0.85, 2.4, 0.26);
+}
+function playScaleTone(midi){
+  const ctx = audio();
+  playTone(midi + 12, ctx.currentTime + 0.03, 1.8, 0.26);
+}
+
+/* ---------- Kvintcirkel (SVG) ---------- */
+const COLORS_MAJOR = ["#6c5ce7","#7d6bf0","#8f7cf5","#a58df8","#7a5fd0","#5f7ce0","#4f9be0","#38b6c9","#00b8a9","#2fbf8f","#57c46a","#8bc34a"];
+function polar(cx, cy, r, deg){
+  const rad = (deg - 90) * Math.PI / 180;
+  return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+}
+function segPath(cx, cy, r1, r2, a1, a2){
+  const [x1,y1] = polar(cx,cy,r2,a1), [x2,y2] = polar(cx,cy,r2,a2);
+  const [x3,y3] = polar(cx,cy,r1,a2), [x4,y4] = polar(cx,cy,r1,a1);
+  return `M${x1} ${y1} A${r2} ${r2} 0 0 1 ${x2} ${y2} L${x3} ${y3} A${r1} ${r1} 0 0 0 ${x4} ${y4} Z`;
+}
+function renderCircle(){
+  const size = 480, c = size/2;
+  let svg = `<svg viewBox="0 0 ${size} ${size}" role="img" aria-label="Kvintcirkeln">`;
+  CIRCLE.forEach((k,i)=>{
+    const a1 = i*30 - 15 + 1.2, a2 = i*30 + 15 - 1.2;
+    const dist = Math.min(Math.abs(i - state.index), 12 - Math.abs(i - state.index));
+    const dim = dist > 1 ? " dim" : "";
+    const selM = i === state.index && state.focus === "major" ? " selected" : "";
+    const selm = i === state.index && state.focus === "minor" ? " selected" : "";
+    const [tx,ty] = polar(c,c,196,i*30);
+    const [mx,my] = polar(c,c,128,i*30);
+    svg += `<g class="seg${dim}${selM}" data-idx="${i}" data-focus="major">
+      <path d="${segPath(c,c,162,232,a1,a2)}" fill="${COLORS_MAJOR[i]}"/>
+      <text x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="middle" font-size="25">${k.major}</text></g>`;
+    svg += `<g class="seg${dim}${selm}" data-idx="${i}" data-focus="minor">
+      <path d="${segPath(c,c,96,158,a1,a2)}" fill="#00b8a9" opacity="${0.45 + (i%3)*0.14}"/>
+      <text x="${mx}" y="${my}" text-anchor="middle" dominant-baseline="middle" font-size="19">${k.minor}</text></g>`;
+  });
+  const k = keyData();
+  const centerName = state.focus === "major" ? k.major + "-dur" : k.minor.replace("m","") + "-moll";
+  svg += `<circle cx="${c}" cy="${c}" r="88" fill="#ffffff" stroke="#e6e8f0"/>
+    <text x="${c}" y="${c-14}" text-anchor="middle" font-size="27" font-weight="800" fill="#1e2433">${centerName}</text>
+    <text x="${c}" y="${c+16}" text-anchor="middle" font-size="14" fill="#667085">${k.sig}</text>
+    <text x="${c}" y="${c+40}" text-anchor="middle" font-size="13" fill="#667085">parallell: ${state.focus==="major" ? k.minor : k.major}</text>`;
+  svg += "</svg>";
+  document.getElementById("circleWrap").innerHTML = svg;
+  document.querySelectorAll(".seg").forEach(el=>{
+    el.addEventListener("click", ()=>{
+      state.index = +el.dataset.idx;
+      state.focus = el.dataset.focus;
+      renderAll();
+      playChordArpeggio(chordForDegree(state.focus === "major" ? 0 : 5));
+    });
+  });
+  document.getElementById("focusMajor").classList.toggle("active", state.focus==="major");
+  document.getElementById("focusMinor").classList.toggle("active", state.focus==="minor");
+  document.getElementById("keyInfo").innerHTML =
+    `Tonart: <b>${centerName}</b> · Förtecken: <b>${k.sig}</b><br>` +
+    `Grannar i cirkeln (en kvint bort) passar nästan alltid ihop med tonarten.`;
+}
+
+/* ---------- Ackordkort ---------- */
+function renderChords(){
+  const grid = document.getElementById("chordGrid");
+  grid.innerHTML = "";
+  DEGREES.forEach((d,i)=>{
+    const ch = chordForDegree(i);
+    const el = document.createElement("div");
+    el.className = "chord"; el.id = "chord-" + i;
+    el.innerHTML = `<button class="add" title="Lägg till i min ackordföljd" aria-label="Lägg till ${ch.name}">+</button>
+      <div class="fn">${ch.fn}</div><div class="name">${ch.name}</div><div class="role">${ch.role}</div>`;
+    el.addEventListener("click", e=>{
+      if(e.target.classList.contains("add")) return;
+      flash(el); playChordArpeggio(ch);
+    });
+    el.querySelector(".add").addEventListener("click", ()=>{
+      state.builder.push(i); renderBuilder();
+      playChord(ch);
+    });
+    grid.appendChild(el);
+  });
+}
+function flash(el){
+  el.classList.add("playing");
+  setTimeout(()=>el.classList.remove("playing"), 900);
+}
+
+/* ---------- Ackordföljder ---------- */
+let progTimers = [];
+function stopProgression(){ progTimers.forEach(clearTimeout); progTimers = []; }
+function renderProgressions(){
+  const list = document.getElementById("progList");
+  list.innerHTML = "";
+  PROGRESSIONS.forEach(p=>{
+    const names = p.seq.map(i=>chordForDegree(i).name).join(" – ");
+    const el = document.createElement("div");
+    el.className = "prog";
+    el.innerHTML = `<div class="info"><div class="title">${p.title} <span style="color:#667085;font-weight:600">(${p.label})</span></div>
+      <div class="desc">${p.desc}</div></div>
+      <div class="seq">${names}</div>
+      <button class="primary">▶ Spela</button>`;
+    el.querySelector("button").addEventListener("click", ()=>{
+      stopProgression(); stopBuilder();
+      const ctx = audio(), beat = 60 / (+document.getElementById("tempo").value);
+      p.seq.forEach((deg,i)=>{
+        playChord(chordForDegree(deg), ctx.currentTime + 0.05 + i * beat * 2, beat * 2 + 0.8);
+        progTimers.push(setTimeout(()=>{
+          const card = document.getElementById("chord-" + deg);
+          if(card) flash(card);
+        }, i * beat * 2000));
+      });
+    });
+    list.appendChild(el);
+  });
+}
+
+/* ---------- Egen ackordföljd ---------- */
+function renderBuilder(){
+  const wrap = document.getElementById("builderSeq");
+  if(!state.builder.length){
+    wrap.innerHTML = `<span class="empty">Inga ackord än – tryck på + på ackorden ovan.</span>`;
+    return;
+  }
+  wrap.innerHTML = "";
+  state.builder.forEach((deg,i)=>{
+    const ch = chordForDegree(deg);
+    const chip = document.createElement("span");
+    chip.className = "chip"; chip.id = "chip-" + i;
+    chip.innerHTML = `${ch.name} <small>(${ch.fn})</small> <button aria-label="Ta bort">×</button>`;
+    chip.querySelector("button").addEventListener("click", ()=>{
+      state.builder.splice(i,1); renderBuilder();
+    });
+    wrap.appendChild(chip);
+  });
+}
+function stopBuilder(){
+  state.playing = false;
+  if(state.loopTimer) clearTimeout(state.loopTimer);
+  state.loopTimer = null;
+  document.querySelectorAll(".chip.playing").forEach(c=>c.classList.remove("playing"));
+  document.getElementById("playBuilder").textContent = "▶ Spela i loop";
+}
+function playBuilderLoop(step){
+  if(!state.playing || !state.builder.length) return;
+  const beat = 60 / (+document.getElementById("tempo").value);
+  const i = step % state.builder.length;
+  const deg = state.builder[i];
+  playChord(chordForDegree(deg), audio().currentTime + 0.03, beat * 2 + 0.8);
+  document.querySelectorAll(".chip.playing").forEach(c=>c.classList.remove("playing"));
+  const chip = document.getElementById("chip-" + i);
+  if(chip) chip.classList.add("playing");
+  const card = document.getElementById("chord-" + deg);
+  if(card) flash(card);
+  state.loopTimer = setTimeout(()=>playBuilderLoop(step + 1), beat * 2000);
+}
+
+/* ---------- Skaltoner ---------- */
+function renderScale(){
+  const wrap = document.getElementById("scaleTones");
+  wrap.innerHTML = "";
+  scaleNotes().forEach(n=>{
+    const b = document.createElement("button");
+    b.className = "tone" + (n.root ? " root" : "");
+    b.textContent = n.name;
+    b.addEventListener("click", ()=>playScaleTone(n.midi));
+    wrap.appendChild(b);
+  });
+}
+
+function renderAll(){
+  renderCircle(); renderChords(); renderProgressions(); renderBuilder(); renderScale();
+}
+
+document.getElementById("focusMajor").addEventListener("click", ()=>{ state.focus="major"; renderAll(); });
+document.getElementById("focusMinor").addEventListener("click", ()=>{ state.focus="minor"; renderAll(); });
+document.getElementById("playBuilder").addEventListener("click", function(){
+  if(state.playing){ stopBuilder(); return; }
+  if(!state.builder.length){ alert("Lägg till några ackord först med + på ackordkorten."); return; }
+  stopProgression();
+  state.playing = true;
+  this.textContent = "⏸ Pausa";
+  playBuilderLoop(0);
+});
+document.getElementById("stopBuilder").addEventListener("click", stopBuilder);
+document.getElementById("clearBuilder").addEventListener("click", ()=>{ stopBuilder(); state.builder=[]; renderBuilder(); });
+document.getElementById("tempo").addEventListener("input", function(){
+  document.getElementById("tempoVal").textContent = this.value;
+});
+
+renderAll();
+</script>
+</body>
+</html>
